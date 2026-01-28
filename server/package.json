@@ -1,0 +1,37 @@
+{
+  "name": "perfetto-trace-file-server",
+  "version": "1.0.0",
+  "description": "Server-side trace file management and WebSocket server for Perfetto UI",
+  "main": "file-server.js",
+  "scripts": {
+    "start": "node file-server.js",
+    "start:custom": "node file-server.js",
+    "dev": "nodemon file-server.js",
+    "install-deps": "npm install"
+  },
+  "keywords": [
+    "perfetto",
+    "trace",
+    "websocket",
+    "file-server"
+  ],
+  "author": "Perfetto Team",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/google/perfetto"
+  },
+  "bugs": {
+    "url": "https://github.com/google/perfetto/issues"
+  },
+  "homepage": "https://perfetto.dev"
+}

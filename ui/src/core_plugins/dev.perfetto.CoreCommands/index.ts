@@ -46,6 +46,7 @@ import {showModal} from '../../widgets/modal';
 import {assertExists} from '../../base/logging';
 import {Setting} from '../../public/settings';
 import {toggleHelp} from '../../frontend/help_modal';
+import {showServerTraceDialog} from '../../frontend/server_trace_dialog';
 
 const QUICKSAVE_LOCALSTORAGE_KEY = 'quicksave';
 
@@ -255,6 +256,21 @@ export default class CoreCommands implements PerfettoPlugin {
       section: 'trace_files',
       icon: 'folder_open',
       sortOrder: 1,
+    });
+
+    const OPEN_SERVER_TRACE_COMMAND_ID = 'dev.perfetto.OpenServerTrace';
+    ctx.commands.registerCommand({
+      id: OPEN_SERVER_TRACE_COMMAND_ID,
+      name: 'Open server trace file',
+      callback: () => {
+        showServerTraceDialog();
+      },
+    });
+    ctx.sidebar.addMenuItem({
+      commandId: OPEN_SERVER_TRACE_COMMAND_ID,
+      section: 'trace_files',
+      icon: 'cloud_download',
+      sortOrder: 2,
     });
 
     const OPEN_LEGACY_COMMAND_ID = 'dev.perfetto.OpenTraceInLegacyUi';
