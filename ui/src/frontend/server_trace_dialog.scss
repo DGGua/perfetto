@@ -43,15 +43,15 @@
 
     span {
       font-size: 14px;
-      
+
       &.connecting {
         color: var(--warning-color);
       }
-      
+
       &.connected {
         color: var(--success-color);
       }
-      
+
       &.disconnected {
         color: var(--error-color);
       }
@@ -95,18 +95,18 @@
 
     thead {
       background: var(--main-background-color);
-      
+
       th {
         padding: 8px 12px;
         text-align: left;
         font-weight: 500;
         color: var(--main-foreground-color);
         border-bottom: 1px solid var(--main-border-color);
-        
+
         &:first-child {
           padding-left: 16px;
         }
-        
+
         &:last-child {
           padding-right: 16px;
         }
@@ -117,50 +117,50 @@
       tr {
         cursor: pointer;
         transition: background-color 0.1s ease;
-        
+
         &:hover {
           background: var(--hover-background-color);
         }
-        
+
         &.selected {
           background: var(--selected-background-color);
-          
+
           &:hover {
             background: var(--selected-hover-background-color);
           }
         }
-        
+
         td {
           padding: 8px 12px;
           border-bottom: 1px solid var(--main-border-color);
-          
+
           &:first-child {
             padding-left: 16px;
           }
-          
+
           &:last-child {
             padding-right: 16px;
           }
         }
-        
+
         .name {
           color: var(--main-foreground-color);
           font-weight: 400;
         }
-        
+
         .type {
           color: var(--muted-foreground-color);
           text-transform: uppercase;
           font-size: 11px;
           font-weight: 500;
         }
-        
+
         .size {
           color: var(--muted-foreground-color);
           text-align: right;
           font-family: monospace;
         }
-        
+
         .modified {
           color: var(--muted-foreground-color);
           font-size: 12px;
@@ -187,7 +187,7 @@
       margin: 4px 0;
       font-size: 13px;
       color: var(--muted-foreground-color);
-      
+
       &:first-of-type {
         color: var(--main-foreground-color);
         font-weight: 500;
@@ -201,7 +201,7 @@
     justify-content: flex-end;
     padding-top: 16px;
     border-top: 1px solid var(--main-border-color);
-    
+
     button {
       min-width: 80px;
     }

@@ -32,7 +32,9 @@ interface ServerTraceDialogAttrs {
   onFileSelected: (file: TraceFile) => void;
 }
 
-export class ServerTraceDialog implements m.ClassComponent<ServerTraceDialogAttrs> {
+export class ServerTraceDialog
+  implements m.ClassComponent<ServerTraceDialogAttrs>
+{
   private files: TraceFile[] = [];
   private isLoading = false;
   private error: string | null = null;
@@ -48,26 +50,30 @@ export class ServerTraceDialog implements m.ClassComponent<ServerTraceDialogAttr
     this.error = null;
 
     console.log('[ServerTraceDialog] Fetching file list from HTTP API...');
-    
+
     fetch(`${this.apiUrl}/api/files`)
-      .then((response: any) => {
-        console.log(`[ServerTraceDialog] HTTP response status: ${response.status}`);
+      .then((response: Response) => {
+        console.log(
+          `[ServerTraceDialog] HTTP response status: ${response.status}`,
+        );
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return response.json();
+        return response.json() as Promise<{files: TraceFile[]}>;
       })
-      .then((data: any) => {
-        console.log(`[ServerTraceDialog] Received ${data.files.length} files from API`);
-        this.files = (data.files || []).map((f: any) => ({
+      .then((data: {files: TraceFile[]}) => {
+        console.log(
+          `[ServerTraceDialog] Received ${data.files.length} files from API`,
+        );
+        this.files = (data.files ?? []).map((f) => ({
           ...f,
-          modified: new Date(f.modified)
+          modified: new Date(f.modified),
         }));
         this.isLoading = false;
         this.error = null;
         redrawModal();
       })
-      .catch((error: any) => {
+      .catch((error: Error) => {
         console.error('[ServerTraceDialog] Error fetching files:', error);
         this.error = `Failed to fetch files: ${error.message}`;
         this.isLoading = false;
@@ -91,36 +97,46 @@ export class ServerTraceDialog implements m.ClassComponent<ServerTraceDialogAttr
       },
       body: JSON.stringify({
         filePath: this.selectedFile.path,
-        clientId: `client-${Date.now()}`
-      })
+        clientId: `client-${Date.now()}`,
+      }),
     })
-      .then((response: any) => {
-        console.log(`[ServerTraceDialog] Open file HTTP response status: ${response.status}`);
+      .then((response: Response) => {
+        console.log(
+          `[ServerTraceDialog] Open file HTTP response status: ${response.status}`,
+        );
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return response.json();
+        return response.json() as Promise<{success: boolean}>;
       })
-      .then((data: any) => {
+      .then((data: {success: boolean}) => {
         console.log('[ServerTraceDialog] File opened successfully:', data);
         this.isLoading = false;
-        
+
         // Close the dialog
         showModal({
           title: '',
           content: null,
-          buttons: []
+          buttons: [],
         });
-        
+
         // Use the existing HTTP RPC flow to connect to trace_processor
         HttpRpcEngine.rpcPort = '9001'; // Trace processor default port
-        AppImpl.instance.openTraceFromHttpRpc().then(() => {
-          console.log('[ServerTraceDialog] Successfully connected to trace processor');
-        }).catch((error: any) => {
-          console.error('[ServerTraceDialog] Failed to connect to trace processor:', error);
-        });
+        AppImpl.instance
+          .openTraceFromHttpRpc()
+          .then(() => {
+            console.log(
+              '[ServerTraceDialog] Successfully connected to trace processor',
+            );
+          })
+          .catch((error: Error) => {
+            console.error(
+              '[ServerTraceDialog] Failed to connect to trace processor:',
+              error,
+            );
+          });
       })
-      .catch((error: any) => {
+      .catch((error: Error) => {
         console.error('[ServerTraceDialog] Error opening file:', error);
         this.error = `Failed to open file: ${error.message}`;
         this.isLoading = false;
@@ -142,73 +158,86 @@ export class ServerTraceDialog implements m.ClassComponent<ServerTraceDialogAttr
   }
 
   view() {
-    return m(
-      'div.server-trace-dialog',
-      [
-        // Title
-        m('h2', 'Open Trace from Server'),
-        
-        // Loading indicator
-        this.isLoading ? m(Spinner) : null,
-        
-        // Error message
-        this.error ? m('div.error-message', [
-          m('span', {style: {color: '#d32f2f', fontWeight: 'bold'}}, '⚠ Error: '),
-          m('span', this.error)
-        ]) : null,
-        
-        // File list
-        !this.isLoading ? m('div.file-list-container', [
-          m('table.file-list', [
-            m('thead', [
-              m('tr', [
-                m('th', 'File Name'),
-                m('th', 'Size'),
-                m('th', 'Modified')
-              ])
-            ]),
-            m('tbody', this.files.map((file) => 
-              m('tr', {
-                key: file.path,
-                class: this.selectedFile?.path === file.path ? 'selected' : '',
-                onclick: () => {
-                  this.selectedFile = file;
-                  redrawModal();
-                }
-              }, [
-                m('td', m('span', {title: file.fullPath}, file.name)),
-                m('td', this.formatFileSize(file.size)),
-                m('td', this.formatDate(file.modified))
-              ])
-            ))
+    return m('div.server-trace-dialog', [
+      // Title
+      m('h2', 'Open Trace from Server'),
+
+      // Loading indicator
+      this.isLoading ? m(Spinner) : null,
+
+      // Error message
+      this.error
+        ? m('div.error-message', [
+            m(
+              'span',
+              {style: {color: '#d32f2f', fontWeight: 'bold'}},
+              '⚠ Error: ',
+            ),
+            m('span', this.error),
           ])
-        ]) : null,
-        
-        // Buttons
-        m('div.dialog-buttons', [
-          m(Button, {
-            label: 'Open',
-            disabled: !this.selectedFile || this.isLoading,
-            onclick: () => this.openSelectedFile()
-          }),
-          m(Button, {
-            label: 'Refresh',
-            disabled: this.isLoading,
-            onclick: () => this.fetchFileList()
-          }),
-          m(Button, {
-            label: 'Cancel',
-            onclick: () => {
-              showModal({
-                title: '',
-                content: null,
-                buttons: []
-              });
-            }
-          })
-        ])
-      ]
-    );
+        : null,
+
+      // File list
+      !this.isLoading
+        ? m('div.file-list-container', [
+            m('table.file-list', [
+              m('thead', [
+                m('tr', [
+                  m('th', 'File Name'),
+                  m('th', 'Size'),
+                  m('th', 'Modified'),
+                ]),
+              ]),
+              m(
+                'tbody',
+                this.files.map((file) =>
+                  m(
+                    'tr',
+                    {
+                      key: file.path,
+                      class:
+                        this.selectedFile?.path === file.path ? 'selected' : '',
+                      onclick: () => {
+                        this.selectedFile = file;
+                        redrawModal();
+                      },
+                    },
+                    [
+                      m('td', m('span', {title: file.fullPath}, file.name)),
+                      m('td', this.formatFileSize(file.size)),
+                      m('td', this.formatDate(file.modified)),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          ])
+        : null,
+
+      // Buttons
+      m('div.dialog-buttons', [
+        m(Button, {
+          label: 'Open',
+          disabled: !this.selectedFile || this.isLoading,
+          onclick: () => this.openSelectedFile(),
+        }),
+        m(Button, {
+          label: 'Refresh',
+          disabled: this.isLoading,
+          onclick: () => this.fetchFileList(),
+        }),
+        m(Button, {
+          label: 'Cancel',
+          onclick: () => {
+            showModal({
+              title: '',
+              content: null,
+              buttons: [],
+            });
+          },
+        }),
+      ]),
+    ]);
   }
 }
 
@@ -216,6 +245,6 @@ export function showServerTraceDialog(): void {
   showModal({
     title: 'Open Trace from Server',
     content: m(ServerTraceDialog),
-    buttons: []
+    buttons: [],
   });
 }

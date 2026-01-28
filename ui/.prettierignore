@@ -7,6 +7,7 @@ src/test/diff_viewer
 out
 config
 build.js
+build_with_server.js
 eslint.config.js
 **/*.grammar.js
 **/*.grammar.terms.js
